@@ -1,0 +1,30 @@
+name: Parallel Job Execution
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+
+  # Job 1: Install Dependencies (First)
+  install-dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install Dependencies
+        run: echo "Dependencies installed successfully"
+
+  # Job 2: Validate Code (Parallel)
+  validate-code:
+    needs: install-dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate Code
+        run: echo "Code validation completed successfully"
+
+  # Job 3: Execute Python (Parallel)
+  execute-python:
+    needs: install-dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - name: Execute Python
+        run: echo "Python execution completed successfully"
