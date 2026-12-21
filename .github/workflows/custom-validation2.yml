@@ -59,7 +59,7 @@ jobs:
   # =====================================================
   validate-code:
     name: Validate Python and JSON
-    needs: install-dependencies
+    needs : install-dependencies
     runs-on: ubuntu-latest
 
     steps:
@@ -93,7 +93,7 @@ jobs:
   # =====================================================
   execute-python:
     name: Execute Python Script
-    needs: install-dependencies
+    needs: validate-code
     runs-on: ubuntu-latest
 
     steps:
