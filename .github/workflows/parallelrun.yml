@@ -1,7 +1,7 @@
 name: Job Dependency Example
 
 on:
-  push:
+  #push:
   workflow_dispatch:
 
 jobs:
