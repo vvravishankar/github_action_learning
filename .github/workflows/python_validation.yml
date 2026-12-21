@@ -25,11 +25,11 @@ jobs:
 
       # Step 4: Validate JSON using Marketplace Action
       - name: Validate JSON
-        uses: orrosenblatt/validate-json-action@latest
-        with:
-          schema: schema.json
-          jsons: config.json
+        uses: docker://orrosenblatt/validate-json-action:latest
+        env:
+          INPUT_SCHEMA: schema.json
+          INPUT_JSONS: config.json
 
-      # Step 5: Execute Python Script
+      # Step 5: Execute Python
       - name: Run Python Script
         run: python main.py
