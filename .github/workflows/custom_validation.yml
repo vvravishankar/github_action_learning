@@ -1,12 +1,14 @@
-name: Custom JSON Validation
+name: Custom Python and JSON Validation
 
 on:
-  push:
+  #push:
   workflow_dispatch:
 
 jobs:
 
+  # =====================================================
   # Job 1: Install Dependencies
+  # =====================================================
   install-dependencies:
     runs-on: ubuntu-latest
 
@@ -14,10 +16,14 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
+      - name: Checkout Success
+        run: echo "Repository checkout completed successfully"
+
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: 'pip'
 
       - name: Install Dependencies
         run: pip install -r requirements.txt
@@ -26,7 +32,9 @@ jobs:
         run: echo "Dependencies installed successfully"
 
 
-  # Job 2: Custom JSON Validation
+  # =====================================================
+  # Job 2: Validate Python and JSON
+  # =====================================================
   validate-code:
     needs: install-dependencies
     runs-on: ubuntu-latest
@@ -39,21 +47,27 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: 'pip'
 
-      - name: Install Validation Dependency
-        run: pip install jsonschema
+      - name: Install Dependencies
+        run: pip install -r requirements.txt
 
       - name: Validate Python Syntax
-        run: python -m py_compile validate_json.py
+        run: python -m py_compile main.py validate_json.py
 
-      - name: Run Custom JSON Validation
+      - name: Python Validation Success
+        run: echo "Python syntax validation completed successfully"
+
+      - name: Run Custom JSON Schema Validation
         run: python validate_json.py
 
-      - name: Validation Success
-        run: echo "Custom JSON validation completed successfully"
+      - name: JSON Validation Success
+        run: echo "Custom JSON schema validation completed successfully"
 
 
-  # Job 3: Execute Python
+  # =====================================================
+  # Job 3: Execute Python Script
+  # =====================================================
   execute-python:
     needs: install-dependencies
     runs-on: ubuntu-latest
@@ -66,9 +80,13 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: 'pip'
 
-      - name: Execute Python
+      - name: Install Dependencies
+        run: pip install -r requirements.txt
+
+      - name: Execute Python Script
         run: python main.py
 
       - name: Execution Success
-        run: echo "Python execution completed successfully"
+        run: echo "Python script executed successfully"

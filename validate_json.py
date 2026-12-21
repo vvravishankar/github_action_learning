@@ -10,7 +10,7 @@ def validate_json(json_file, schema_file):
     """
 
     try:
-        print("Starting custom JSON validation...")
+        print("Starting custom JSON schema validation - Version 2.0")
 
         # Read JSON file
         with open(json_file, "r", encoding="utf-8") as file:
