@@ -9,9 +9,12 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # Step 1: Checkout repository
+      # Step 1: Checkout Repository
       - name: Checkout Code
         uses: actions/checkout@v4
+
+      - name: Checkout Success
+        run: echo "✅ Repository checkout completed successfully"
 
       # Step 2: Setup Python
       - name: Setup Python
@@ -19,9 +22,15 @@ jobs:
         with:
           python-version: '3.12'
 
-      # Step 3: Validate Python syntax
+      - name: Python Setup Success
+        run: echo "✅ Python environment setup completed successfully"
+
+      # Step 3: Validate Python Syntax
       - name: Validate Python Code
         run: python -m py_compile main.py
+
+      - name: Python Validation Success
+        run: echo "✅ Python code syntax validation completed successfully"
 
       # Step 4: Validate JSON using Marketplace Action
       - name: Validate JSON
@@ -30,6 +39,16 @@ jobs:
           INPUT_SCHEMA: schema.json
           INPUT_JSONS: config.json
 
-      # Step 5: Execute Python
+      - name: JSON Validation Success
+        run: echo "✅ JSON schema validation completed successfully"
+
+      # Step 5: Execute Python Script
       - name: Run Python Script
         run: python main.py
+
+      - name: Python Execution Success
+        run: echo "✅ Python script executed successfully"
+
+      # Step 6: Final Success Message
+      - name: Workflow Completed
+        run: echo "✅ All validation steps completed successfully!"
