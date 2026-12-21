@@ -1,0 +1,116 @@
+name: DEV QA PROD - Python JSON CI Pipeline
+
+# =====================================================
+# Workflow Triggers
+# =====================================================
+on:
+  # Trigger on push to Development branch
+  push:
+    branches:
+      - DevEnv
+
+  # Trigger when PR is created or updated for QA or PROD
+  pull_request:
+    branches:
+      - QaEnv
+      - main
+    types:
+      - opened
+      - synchronize
+      - reopened
+
+  # Allow manual execution
+  workflow_dispatch:
+
+# =====================================================
+# Jobs
+# =====================================================
+jobs:
+
+  # =====================================================
+  # Job 1: Install Dependencies
+  # =====================================================
+  install-dependencies:
+    name: Install Dependencies
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Checkout Success
+        run: echo "Repository checkout completed successfully"
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install Dependencies
+        run: pip install -r requirements.txt
+
+      - name: Installation Success
+        run: echo "Dependencies installed successfully"
+
+
+  # =====================================================
+  # Job 2: Validate Python and JSON
+  # =====================================================
+  validate-code:
+    name: Validate Python and JSON
+    needs: install-dependencies
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install Dependencies
+        run: pip install -r requirements.txt
+
+      - name: Validate Python Syntax
+        run: python -m py_compile main.py validate_json.py
+
+      - name: Python Validation Success
+        run: echo "Python syntax validation completed successfully"
+
+      - name: Run Custom JSON Schema Validation
+        run: python validate_json.py
+
+      - name: JSON Validation Success
+        run: echo "Custom JSON schema validation completed successfully"
+
+
+  # =====================================================
+  # Job 3: Execute Python Script
+  # =====================================================
+  execute-python:
+    name: Execute Python Script
+    needs: install-dependencies
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install Dependencies
+        run: pip install -r requirements.txt
+
+      - name: Execute Python Script
+        run: python main.py
+
+      - name: Execution Success
+        run: echo "Python script executed successfully"
