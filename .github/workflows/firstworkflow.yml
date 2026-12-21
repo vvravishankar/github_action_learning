@@ -1,7 +1,7 @@
 name : First workflow
 on : workflow_dispatch
 jobs :
-  first-job:
+  Myfirstjob:
     runs-on : ubuntu-latest
     steps :
       - name : My first github action
