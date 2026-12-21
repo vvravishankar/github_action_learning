@@ -1,0 +1,22 @@
+{
+    "project_name": "GRIT",
+    "environment": "DEV",
+    "version": "1.0",
+    "database": {
+        "host": "localhost",
+        "port": 5432,
+        "name": "grit_db"
+    },
+    "jobs": [
+        {
+            "job_id": 101,
+            "job_name": "Ingestion",
+            "enabled": true
+        },
+        {
+            "job_id": 102,
+            "job_name": "Transformation",
+            "enabled": true
+        }
+    ]
+}
