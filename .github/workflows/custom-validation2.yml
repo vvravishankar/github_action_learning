@@ -1,23 +1,24 @@
+
 name: DEV QA PROD - Python JSON CI Pipeline
 
 # =====================================================
 # Workflow Triggers
 # =====================================================
 on:
-  # Trigger on push to Development branch
+
+  # Trigger whenever code is pushed to DEV
   push:
     branches:
       - DevEnv
 
-  # Trigger when PR is created or updated for QA or PROD
+  # Trigger only when PR is closed
+  # Job condition will check whether it was merged
   pull_request:
     branches:
       - QaEnv
       - main
     types:
-      - opened
-      - synchronize
-      - reopened
+      - closed
 
   # Allow manual execution
   workflow_dispatch:
@@ -32,6 +33,13 @@ jobs:
   # =====================================================
   install-dependencies:
     name: Install Dependencies
+
+    if: >
+      github.event_name == 'push' ||
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.merged == true)
+
     runs-on: ubuntu-latest
 
     steps:
@@ -59,7 +67,15 @@ jobs:
   # =====================================================
   validate-code:
     name: Validate Python and JSON
-    needs : install-dependencies
+
+    needs: install-dependencies
+
+    if: >
+      github.event_name == 'push' ||
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.merged == true)
+
     runs-on: ubuntu-latest
 
     steps:
@@ -93,7 +109,15 @@ jobs:
   # =====================================================
   execute-python:
     name: Execute Python Script
+
     needs: validate-code
+
+    if: >
+      github.event_name == 'push' ||
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.merged == true)
+
     runs-on: ubuntu-latest
 
     steps:
