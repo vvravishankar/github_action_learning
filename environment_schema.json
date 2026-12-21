@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["DEV", "QA", "PROD"],
+  "properties": {
+    "DEV": {"$ref": "#/definitions/environment"},
+    "QA": {"$ref": "#/definitions/environment"},
+    "PROD": {"$ref": "#/definitions/environment"}
+  },
+  "definitions": {
+    "environment": {
+      "type": "object",
+      "required": ["database"],
+      "properties": {
+        "database": {
+          "type": "object",
+          "required": ["host", "port", "name"],
+          "properties": {
+            "host": {"type": "string"},
+            "port": {"type": "integer"},
+            "name": {"type": "string"}
+          }
+        }
+      }
+    }
+  }
+}

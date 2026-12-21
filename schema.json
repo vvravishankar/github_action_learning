@@ -1,12 +1,10 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "type": "object",
-  "required": ["project_name", "environment", "version", "database", "jobs"],
+  "required": ["project_name", "version", "jobs"],
   "properties": {
     "project_name": {"type": "string"},
-    "environment": {"type": "string"},
     "version": {"type": "string"},
-    "database": {"type": "object"},
     "jobs": {"type": "array"}
   }
 }
