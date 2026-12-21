@@ -1,7 +1,7 @@
 name: Sequential Python Pipeline
 
 on:
-  push:
+  #push:
   workflow_dispatch:
 
 jobs:

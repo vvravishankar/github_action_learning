@@ -1,0 +1,29 @@
+name: Job Dependency Example
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+
+  # Job 1: Install Dependencies
+  install-dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install Dependencies
+        run: echo "Dependencies installed successfully"
+
+  # Job 2: Validate Code
+  validate-code:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate Code
+        run: echo "Code validation completed successfully"
+
+  # Job 3: Execute Python
+  execute-python:
+    needs: [install-dependencies, validate-code]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Execute Python
+        run: echo "Both jobs completed. Starting Python execution..."
