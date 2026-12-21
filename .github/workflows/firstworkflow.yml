@@ -6,6 +6,5 @@ jobs :
     steps :
       - name : hello github action
         run : echo "first git hub acation workflow "
-    steps :
       - name : hello github action second
         run : echo "first git hub second acation workflow "
