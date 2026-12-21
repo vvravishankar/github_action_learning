@@ -1,0 +1,13 @@
+name : Mysecondjob
+on : push
+jobs :
+  second-job:
+    runs-on : ubuntu-latest
+    steps :
+      - name : welcome job1
+        run : echo "jop 1 git hub action workflow push case "
+  Bye-Jobs:
+    runs-on : ubuntu-latest
+    steps :
+      - name : welcome job2
+        run : echo "job 2 git hub action workflow push case " 
