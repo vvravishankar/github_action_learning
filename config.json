@@ -3,7 +3,7 @@
     "environment": "DEV",
     "version": "1.0",
     "database": {
-        "host": "localhost,
+        "host": "localhost",
         "port": 5432,
         "name": "grit_db"
     },
