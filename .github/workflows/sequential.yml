@@ -1,0 +1,77 @@
+name: Sequential Python Pipeline
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+
+  # Job 1: Install Dependencies
+  install-dependencies:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Dependencies
+        run: pip install -r requirements.txt
+
+      - name: Installation Success
+        run: echo "Dependencies installed successfully"
+
+
+  # Job 2: Validate Python and JSON
+  validate-code:
+    needs: install-dependencies
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate Python Code
+        run: python -m py_compile main.py
+
+      - name: Python Validation Success
+        run: echo "Python validation completed successfully"
+
+      - name: Validate JSON
+        uses: docker://orrosenblatt/validate-json-action:latest
+        env:
+          INPUT_SCHEMA: schema.json
+          INPUT_JSONS: config.json
+
+      - name: JSON Validation Success
+        run: echo "JSON validation completed successfully"
+
+
+  # Job 3: Execute Python Script
+  execute-python:
+    needs: validate-code
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Execute Python
+        run: python main.py
+
+      - name: Execution Success
+        run: echo "Python script executed successfully"

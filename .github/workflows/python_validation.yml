@@ -1,7 +1,7 @@
 name: Python and JSON Validation
 
 on:
-  push:
+  #push:
   workflow_dispatch:
 
 jobs:
