@@ -4,7 +4,7 @@ jobs :
   first-job:
     runs-on : ubuntu-latest
     steps :
-      - name : hello github action
+      - name : My first github action
         run : echo "first git hub acation workflow "
-      - name : hello github action second
+      - name : My second github action
         run : echo "first git hub second acation workflow "
