@@ -1,0 +1,23 @@
+{
+    "DEV": {
+        "database": {
+            "host": "dev-db-server",
+            "port": 5432,
+            "name": "grit_db_dev"
+        }
+    },
+    "QA": {
+        "database": {
+            "host": "qa-db-server",
+            "port": 5432,
+            "name": "grit_db_qa"
+        }
+    },
+    "PROD": {
+        "database": {
+            "host": "prod-db-server",
+            "port": 5432,
+            "name": "grit_db_prd"
+        }
+    }
+}

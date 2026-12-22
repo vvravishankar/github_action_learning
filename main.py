@@ -1,13 +1,31 @@
+
 import json
 import sys
 
 
-def parse_json(file_path):
+def parse_json(environment):
+
     try:
         print("Starting JSON parsing...")
 
-        with open(file_path, "r", encoding="utf-8") as file:
+        # Load common configuration
+        with open("config.json", "r", encoding="utf-8") as file:
             config = json.load(file)
+
+        # Load environment-specific configuration
+        with open("environments.json", "r", encoding="utf-8") as file:
+            env_config = json.load(file)
+
+        environment = environment.upper()
+
+        if environment not in env_config:
+            raise ValueError(f"Invalid environment: {environment}")
+
+        # Merge environment-specific configuration
+        config.update(env_config[environment])
+
+        # Add environment name
+        config["environment"] = environment
 
         print("JSON parsed successfully!")
 
@@ -34,4 +52,7 @@ def parse_json(file_path):
 
 
 if __name__ == "__main__":
-    parse_json("config.json")
+
+    environment = sys.argv[1] if len(sys.argv) > 1 else "DEV"
+
+    parse_json(environment)
