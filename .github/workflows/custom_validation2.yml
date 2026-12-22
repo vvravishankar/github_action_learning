@@ -1,0 +1,95 @@
+
+name: DEV QA PROD - Python JSON CI Pipeline
+
+on:
+
+  # DEV push
+  push:
+    branches:
+      - DevEnv
+
+  # QA and PROD only after PR closure
+  pull_request:
+    branches:
+      - QaEnv
+      - main
+    types:
+      - closed
+
+  # Manual execution
+  workflow_dispatch:
+
+jobs:
+
+  python-ci-pipeline:
+
+    name: Python CI Validation
+
+    runs-on: ubuntu-latest
+
+    # Execute only for DEV pushes,
+    # successful PR merges, or manual runs
+    if: >
+      github.event_name == 'push' ||
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.merged == true)
+
+    steps:
+
+      # Step 1: Checkout
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      # Step 2: Setup Python
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      # Step 3: Install dependencies
+      - name: Install Dependencies
+        run: pip install -r requirements.txt
+
+      # Step 4: Python syntax validation
+      - name: Validate Python Syntax
+        run: python -m py_compile main.py validate_json.py
+
+      # Step 5: JSON validation
+      - name: Validate JSON Configuration
+        run: python validate_json.py
+
+      # Step 6: Identify Environment and Execute
+      - name: Execute Python Script
+        run: |
+
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BRANCH="${{ github.event.pull_request.base.ref }}"
+          else
+            BRANCH="${{ github.ref_name }}"
+          fi
+
+          case "$BRANCH" in
+            DevEnv)
+              ENVIRONMENT="DEV"
+              ;;
+            QaEnv)
+              ENVIRONMENT="QA"
+              ;;
+            main)
+              ENVIRONMENT="PROD"
+              ;;
+            *)
+              echo "Invalid environment branch: $BRANCH"
+              exit 1
+              ;;
+          esac
+
+          echo "Executing application in $ENVIRONMENT"
+
+          python main.py "$ENVIRONMENT"
+
+      # Step 7: Completion
+      - name: Pipeline Success
+        run: echo "All validations and execution completed successfully"
