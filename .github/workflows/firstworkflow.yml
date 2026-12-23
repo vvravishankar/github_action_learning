@@ -1,9 +1,20 @@
-name : Myfirstjob
+# =============================================================================
+# LESSON 1 - Hello World: the smallest useful workflow
+# -----------------------------------------------------------------------------
+# Concepts : workflow, trigger (workflow_dispatch), job, runner, steps
+# Run it   : GitHub -> Actions tab -> "Myfirstjob" -> "Run workflow"
+# Expected : 1 job with 2 steps that print text. Nothing is checked out.
+# =============================================================================
+name : Myfirstjob                 # Display name shown in the Actions tab
+
+# TRIGGER: workflow_dispatch = manual run only (button in the GitHub UI / gh CLI)
 on : workflow_dispatch
+
 jobs :
-  first-job:
-    runs-on : ubuntu-latest
+  first-job:                      # Job ID (used by `needs:` in other workflows)
+    runs-on : ubuntu-latest       # Runner: a fresh Ubuntu VM hosted by GitHub
     steps :
+      # Steps run top-to-bottom on the same runner. `run` executes a shell command.
       - name : My first github action
         run : echo "first git hub acation workflow "
       - name : My second github action

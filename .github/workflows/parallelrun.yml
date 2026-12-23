@@ -1,26 +1,36 @@
+# =============================================================================
+# LESSON 4a - FAN-IN: one job waits for several jobs
+# -----------------------------------------------------------------------------
+# Flow     : install-dependencies ┐
+#                                 ├──> execute-python
+#            validate-code        ┘
+# Concepts : `needs:` with a list => the job starts only after ALL listed jobs
+#            succeed. The two upstream jobs run in parallel with each other.
+# Run it   : Actions tab -> "Job Dependency Example" -> "Run workflow"
+# =============================================================================
 name: Job Dependency Example
 
 on:
-  #push:
-  workflow_dispatch:
+  #push:                          # Uncomment to run on every push
+  workflow_dispatch:              # Manual trigger
 
 jobs:
 
-  # Job 1: Install Dependencies
+  # Job 1: Install Dependencies (no needs => starts immediately)
   install-dependencies:
     runs-on: ubuntu-latest
     steps:
       - name: Install Dependencies
         run: echo "Dependencies installed successfully"
 
-  # Job 2: Validate Code
+  # Job 2: Validate Code (no needs => starts immediately, parallel to Job 1)
   validate-code:
     runs-on: ubuntu-latest
     steps:
       - name: Validate Code
         run: echo "Code validation completed successfully"
 
-  # Job 3: Execute Python
+  # Job 3: waits for BOTH Job 1 and Job 2. If either fails, this job is skipped.
   execute-python:
     needs: [install-dependencies, validate-code]
     runs-on: ubuntu-latest

@@ -1,19 +1,30 @@
+# =============================================================================
+# LESSON 4b - FAN-OUT: one job unlocks several parallel jobs
+# -----------------------------------------------------------------------------
+# Flow     :                      ┌──> validate-code
+#            install-dependencies ┤
+#                                 └──> execute-python
+# Concepts : two jobs share the same `needs:` => both start together once
+#            install-dependencies succeeds.
+# Run it   : Actions tab -> "Parallel Job Execution" -> "Run workflow"
+# (File name keeps its original spelling "parallerun2" so history is preserved.)
+# =============================================================================
 name: Parallel Job Execution
 
 on:
-  #push:
-  workflow_dispatch:
+  #push:                          # Uncomment to run on every push
+  workflow_dispatch:              # Manual trigger
 
 jobs:
 
-  # Job 1: Install Dependencies (First)
+  # Job 1: Install Dependencies (runs first)
   install-dependencies:
     runs-on: ubuntu-latest
     steps:
       - name: Install Dependencies
         run: echo "Dependencies installed successfully"
 
-  # Job 2: Validate Code (Parallel)
+  # Job 2: Validate Code (parallel with Job 3)
   validate-code:
     needs: install-dependencies
     runs-on: ubuntu-latest
@@ -21,7 +32,7 @@ jobs:
       - name: Validate Code
         run: echo "Code validation completed successfully"
 
-  # Job 3: Execute Python (Parallel)
+  # Job 3: Execute Python (parallel with Job 2)
   execute-python:
     needs: install-dependencies
     runs-on: ubuntu-latest

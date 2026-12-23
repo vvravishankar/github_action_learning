@@ -1,8 +1,21 @@
+# =============================================================================
+# LESSON 6 - Custom Python validator (validate_json.py) in a 3-job pipeline
+# -----------------------------------------------------------------------------
+# Flow     :                      ┌──> validate-code
+#            install-dependencies ┤
+#                                 └──> execute-python
+# Concepts : fan-out with `needs:`, pip caching, custom validation script
+# Run it   : Actions tab -> "Custom Python and JSON Validation" -> "Run workflow"
+# Learning : each job is on its own runner, so `install-dependencies` does NOT
+#            leave anything installed for the other jobs - that is why they
+#            each repeat checkout/setup/pip install. The first job is therefore
+#            mostly a teaching example of ordering (and warms the pip cache).
+# =============================================================================
 name: Custom Python and JSON Validation
 
 on:
-  #push:
-  workflow_dispatch:
+  #push:                          # Uncomment to run on every push
+  workflow_dispatch:              # Manual trigger
 
 jobs:
 
@@ -19,6 +32,8 @@ jobs:
       - name: Checkout Success
         run: echo "Repository checkout completed successfully"
 
+      # `cache: 'pip'` stores downloaded packages keyed on requirements.txt,
+      # making later runs/jobs faster.
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
@@ -36,7 +51,7 @@ jobs:
   # Job 2: Validate Python and JSON
   # =====================================================
   validate-code:
-    needs: install-dependencies
+    needs: install-dependencies   # waits for Job 1
     runs-on: ubuntu-latest
 
     steps:
@@ -49,15 +64,19 @@ jobs:
           python-version: '3.12'
           cache: 'pip'
 
+      # Needed here: validate_json.py imports the `jsonschema` package
       - name: Install Dependencies
         run: pip install -r requirements.txt
 
+      # Syntax check of both scripts
       - name: Validate Python Syntax
         run: python -m py_compile main.py validate_json.py
 
       - name: Python Validation Success
         run: echo "Python syntax validation completed successfully"
 
+      # Validates config.json against schema.json; exits 1 on failure,
+      # which fails the step and the job.
       - name: Run Custom JSON Schema Validation
         run: python validate_json.py
 
@@ -69,7 +88,7 @@ jobs:
   # Job 3: Execute Python Script
   # =====================================================
   execute-python:
-    needs: install-dependencies
+    needs: install-dependencies   # also waits only for Job 1 => runs parallel to Job 2
     runs-on: ubuntu-latest
 
     steps:
@@ -85,6 +104,7 @@ jobs:
       - name: Install Dependencies
         run: pip install -r requirements.txt
 
+      # Runs the app for the default (DEV) environment
       - name: Execute Python Script
         run: python main.py
 
