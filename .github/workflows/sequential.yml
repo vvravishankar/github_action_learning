@@ -1,24 +1,37 @@
+# =============================================================================
+# LESSON 3 - SEQUENTIAL jobs (a chain using `needs:`)
+# -----------------------------------------------------------------------------
+# Flow     : install-dependencies -> validate-code -> execute-python
+# Concepts : needs, checkout, setup-python, py_compile, Docker-based action
+# Run it   : Actions tab -> "Sequential Python Pipeline" -> "Run workflow"
+# Note     : every job runs on a NEW runner, so each one must check out the code
+#            and set up Python again. Files/installs are not shared between jobs
+#            (use artifacts or caching for that).
+# =============================================================================
 name: Sequential Python Pipeline
 
 on:
-  #push:
-  workflow_dispatch:
+  #push:                          # Uncomment to run on every push
+  workflow_dispatch:              # Manual trigger
 
 jobs:
 
-  # Job 1: Install Dependencies
+  # Job 1: Install Dependencies (runs first - nothing to wait for)
   install-dependencies:
     runs-on: ubuntu-latest
 
     steps:
+      # Download the repository contents onto the runner
       - name: Checkout Code
         uses: actions/checkout@v4
 
+      # Install the requested Python version
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
+      # Install pytest + jsonschema from requirements.txt
       - name: Install Dependencies
         run: pip install -r requirements.txt
 
@@ -26,9 +39,9 @@ jobs:
         run: echo "Dependencies installed successfully"
 
 
-  # Job 2: Validate Python and JSON
+  # Job 2: Validate Python and JSON (starts only after Job 1 succeeds)
   validate-code:
-    needs: install-dependencies
+    needs: install-dependencies   # <-- dependency: waits for Job 1
     runs-on: ubuntu-latest
 
     steps:
@@ -40,12 +53,15 @@ jobs:
         with:
           python-version: '3.12'
 
+      # Syntax check only: compiles the file without running it
       - name: Validate Python Code
         run: python -m py_compile main.py
 
       - name: Python Validation Success
         run: echo "Python validation completed successfully"
 
+      # Marketplace action packaged as a Docker image. Inputs are passed as
+      # INPUT_* environment variables: validates config.json against schema.json
       - name: Validate JSON
         uses: docker://orrosenblatt/validate-json-action:latest
         env:
@@ -56,9 +72,9 @@ jobs:
         run: echo "JSON validation completed successfully"
 
 
-  # Job 3: Execute Python Script
+  # Job 3: Execute Python Script (starts only after Job 2 succeeds)
   execute-python:
-    needs: validate-code
+    needs: validate-code          # <-- dependency: waits for Job 2
     runs-on: ubuntu-latest
 
     steps:
@@ -70,6 +86,8 @@ jobs:
         with:
           python-version: '3.12'
 
+      # main.py has no third-party imports, so no pip install is needed here.
+      # With no argument it defaults to the DEV environment.
       - name: Execute Python
         run: python main.py
 

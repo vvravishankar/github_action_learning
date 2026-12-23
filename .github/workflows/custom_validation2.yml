@@ -1,10 +1,33 @@
+# =============================================================================
+# LESSON 7 - Branch-driven CI/CD:  DevEnv (DEV) -> QaEnv (QA) -> main (PROD)
+# -----------------------------------------------------------------------------
+# Branch -> environment mapping (see the `case` statement in the last step):
+#     DevEnv -> DEV      QaEnv -> QA      main -> PROD
+#
+# When does it run?
+#   1. push to DevEnv ............ developer commits; runs with DEV config
+#   2. PR *merged* into QaEnv .... promotion DevEnv -> QaEnv; runs with QA config
+#   3. PR *merged* into main ..... promotion QaEnv -> main;  runs with PROD config
+#   4. manual (workflow_dispatch). only works when started from one of the three
+#      branches above; any other branch fails with "Invalid environment branch".
+#
+# Pipeline (single job, sequential steps):
+#   checkout -> python -> pip install -> validate JSON -> compile -> run main.py
+#
+# Safe to run for PROD? Yes - main.py only reads JSON and prints; it connects to
+# no database. Treat it as a pattern for real deployments.
+# =============================================================================
 name: DEV QA PROD - Python JSON CI Pipeline
 
 on:
+  # Trigger 1: every push to the DevEnv branch
   push:
     branches:
       - DevEnv
 
+  # Trigger 2: pull requests whose TARGET (base) branch is QaEnv or main.
+  # `types: [closed]` fires when the PR is merged OR just closed without merging,
+  # so the job-level `if:` below filters out the "closed without merge" case.
   pull_request:
     branches:
       - QaEnv
@@ -12,6 +35,7 @@ on:
     types:
       - closed
 
+  # Trigger 3: manual run from the Actions tab
   workflow_dispatch:
 
 jobs:
@@ -20,6 +44,8 @@ jobs:
     name: Python CI Pipeline
     runs-on: ubuntu-latest
 
+    # Job-level condition: run for push and manual runs, but for pull requests
+    # only when the PR was actually merged (not merely closed/abandoned).
     if: >
       github.event_name == 'push' ||
       github.event_name == 'workflow_dispatch' ||
@@ -28,39 +54,42 @@ jobs:
 
     steps:
 
-      # Step 1: Checkout Code
+      # Step 1: Checkout Code - downloads the branch that triggered the run
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      # Step 2: Setup Python
+      # Step 2: Setup Python 3.12; `cache: pip` speeds up repeated installs
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
           cache: 'pip'
 
-      # Step 3: Install Dependencies
+      # Step 3: Install Dependencies (jsonschema is needed by validate_json.py)
       - name: Install Dependencies
         run: pip install -r requirements.txt
 
-      # Step 4: Validate JSON
+      # Step 4: Validate config.json against schema.json (fails the run on error)
       - name: Validate JSON Schema
         run: python validate_json.py
 
-      # Step 5: Compile Python
+      # Step 5: Syntax-check the Python files without executing them
       - name: Compile Python Code
         run: python -m py_compile main.py validate_json.py
 
-      # Step 6: Execute Python
+      # Step 6: Work out which environment applies, then run the app with it
       - name: Execute Python Script
         shell: bash
         run: |
+          # For a PR event, use the branch being merged INTO (base.ref);
+          # for push/manual runs, use the branch that was pushed/selected.
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             BRANCH="${{ github.event.pull_request.base.ref }}"
           else
             BRANCH="${{ github.ref_name }}"
           fi
 
+          # Map branch name -> environment name expected by main.py
           case "$BRANCH" in
             DevEnv)
               ENVIRONMENT="DEV"
@@ -79,8 +108,10 @@ jobs:
 
           echo "Executing application in $ENVIRONMENT"
 
+          # main.py reads config.json + environments.json and prints the
+          # merged configuration for $ENVIRONMENT
           python main.py "$ENVIRONMENT"
 
-      # Step 7: Success Message
+      # Step 7: Only reached if every previous step succeeded
       - name: Pipeline Success
         run: echo "Validation, compilation and execution completed successfully"

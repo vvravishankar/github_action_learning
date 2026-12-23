@@ -1,8 +1,18 @@
+# =============================================================================
+# LESSON 2 - Multiple jobs run in PARALLEL by default
+# -----------------------------------------------------------------------------
+# Concepts : several jobs, no `needs:` => no ordering => they start together
+# Run it   : Actions tab -> "Mysecondjob" -> "Run workflow"
+# Expected : two jobs (second-job, Bye-Jobs) start at the same time, each on
+#            its own separate runner VM.
+# =============================================================================
 name: Mysecondjob
 
 on:
+  # `push:` is commented out so this lesson does not fire on every commit.
+  # Uncomment it to see automatic triggering.
   #push:
-  workflow_dispatch:
+  workflow_dispatch:              # Manual trigger
 
 jobs:
   second-job:
@@ -11,6 +21,7 @@ jobs:
       - name: welcome job1
         run: echo "job 1 github action workflow push case"
 
+  # No `needs:` here, so GitHub schedules this job concurrently with second-job.
   Bye-Jobs:
     runs-on: ubuntu-latest
     steps:
