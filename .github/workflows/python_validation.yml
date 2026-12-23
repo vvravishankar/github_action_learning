@@ -1,22 +1,30 @@
+# =============================================================================
+# LESSON 5 - A real single-job pipeline: checkout -> validate -> run
+# -----------------------------------------------------------------------------
+# Concepts : one job with many steps (steps share the same runner/filesystem,
+#            so there is no need to re-checkout like in multi-job workflows)
+# Run it   : Actions tab -> "Python and JSON Validation" -> "Run workflow"
+# Compare  : sequential.yml does the same work split across 3 jobs.
+# =============================================================================
 name: Python and JSON Validation
 
 on:
-  #push:
-  workflow_dispatch:
+  #push:                          # Uncomment to run on every push
+  workflow_dispatch:              # Manual trigger
 
 jobs:
   validate:
     runs-on: ubuntu-latest
 
     steps:
-      # Step 1: Checkout Repository
+      # Step 1: Checkout Repository - gets the code onto the runner
       - name: Checkout Code
         uses: actions/checkout@v4
 
       - name: Checkout Success
         run: echo "✅ Repository checkout completed successfully"
 
-      # Step 2: Setup Python
+      # Step 2: Setup Python 3.12
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
@@ -25,14 +33,15 @@ jobs:
       - name: Python Setup Success
         run: echo "✅ Python environment setup completed successfully"
 
-      # Step 3: Validate Python Syntax
+      # Step 3: Validate Python Syntax (compile only, does not execute)
       - name: Validate Python Code
         run: python -m py_compile main.py
 
       - name: Python Validation Success
         run: echo "✅ Python code syntax validation completed successfully"
 
-      # Step 4: Validate JSON using Marketplace Action
+      # Step 4: Validate JSON using a Marketplace action (runs as a Docker image).
+      # INPUT_SCHEMA = schema file, INPUT_JSONS = file(s) to validate.
       - name: Validate JSON
         uses: docker://orrosenblatt/validate-json-action:latest
         env:
@@ -42,7 +51,7 @@ jobs:
       - name: JSON Validation Success
         run: echo "✅ JSON schema validation completed successfully"
 
-      # Step 5: Execute Python Script
+      # Step 5: Execute Python Script (defaults to the DEV environment)
       - name: Run Python Script
         run: python main.py
 
